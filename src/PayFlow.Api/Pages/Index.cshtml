@@ -1,0 +1,168 @@
+@page
+@{ Layout = null; }
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PayFlow · Sandbox</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5fa;color:#152541;font:15px system-ui}header{background:#122445;color:white;padding:22px 6%;display:flex;align-items:center;gap:14px}strong{font-size:26px;letter-spacing:-1px}small{color:#61e5c4}main{max-width:1180px;margin:36px auto;padding:0 22px}
+form,nav,.line{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:15px 0}
+input,select,button{padding:10px 14px;border:1px solid #dfe4eb;border-radius:8px;font:inherit;max-width:100%}button{background:#fff;cursor:pointer}button:hover,button.active{background:#133658;color:white}button.primary{background:#65efc5;color:#142447}
+section{padding:22px;margin-top:18px;border-radius:14px;background:white;overflow:auto}table{width:100%;border-collapse:collapse;text-align:left}th,td{padding:12px;border-bottom:1px solid #ebeff4;white-space:nowrap}th{font-size:13px;color:#60718b}pre{white-space:pre-wrap;overflow-wrap:anywhere}
+body{background:#f5f7fb;font:14px "Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+header{padding:18px max(5%,calc((100% - 1136px)/2));background:#0d2138}
+small,#live,#shop{font-size:12px;letter-spacing:.5px}small{border:1px solid #347472;border-radius:5px;padding:4px 8px}#shop{margin-left:auto;color:#c5d5e6}#live{color:#69e7c7}
+main{margin:0 auto 48px}#tabs{margin:0 0 24px;border-bottom:1px solid #dfe5ec;gap:26px}
+nav button{background:transparent;border:none;border-radius:0;font-weight:600;padding:19px 0;color:#586b83;border-bottom:3px solid transparent}
+nav button.active,nav button:hover{background:transparent;border-color:#147d70;color:#0c7467}
+h1{font-size:29px;letter-spacing:-.8px;margin:12px 0}h3{margin:0 0 10px;font-size:17px}
+#state{color:#63768d}section,.card{border:1px solid #e3e9f0;box-shadow:0 2px 3px #14265005}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px;margin:20px 0}
+.card{background:white;border-radius:14px;padding:22px;color:#50657d;font-weight:500}
+.card b{display:block;color:#11273e;font-size:26px;letter-spacing:-.8px;margin:10px 0 6px}
+.card:first-child{background:#10304a;color:#a8e8d9}.card:first-child b{color:white}
+.line{justify-content:space-between}#filters input{width:156px}#filters input[type=datetime-local]{width:216px}
+#filters button{background:#16334d;color:white}th{background:#f6f8fb;text-transform:capitalize}td{padding:14px 12px}
+.good{color:#078272;font-weight:600}#login{padding:30px;background:white;border-radius:16px;margin:50px 0 20px}
+#login[hidden],#logout[hidden]{display:none}#logout{font-size:12px;padding:6px 12px;border-color:#4c657d;color:white;background:transparent}
+@@media(max-width:650px){header{gap:7px;flex-wrap:wrap}#tabs{gap:14px}nav button{font-size:13px}#filters input,#filters input[type=datetime-local]{width:100%}.grid{grid-template-columns:1fr 1fr}.card{padding:13px}.card b{font-size:19px}section{padding:12px}main{padding:0 12px}}
+</style></head>
+<body><header><svg aria-hidden="true" width="32" height="32" viewBox="0 0 32 32"><path fill="#66e9c3" d="M2 5h20l8 7-8 7H12l5-6h5l1-1-2-2H2zM2 15h11L3 28H2z"/></svg><strong>PayFlow</strong><small>● SANDBOX</small><span id="shop"></span><span id="live"></span><button hidden id="logout" onclick="location.reload()">Disconnect</button></header>
+<main><form id="login"><input type="password" id="credential" placeholder="Local access token" autocomplete="off" required><button class="primary">Connect</button></form>
+<nav id="tabs"></nav><div class="line"><h1 id="heading">Payment operations</h1><div id="state">Connect with a local sandbox identity.</div></div><div id="filters"></div><div id="data"></div></main>
+<script>
+const $=id=>document.getElementById(id)
+let cookie=false,csrf,token,merchant,scopes,view,cursor,session=0,lastUrl
+async function request(path,opts={}){
+ const r=await fetch(path,{...opts,headers:{...(cookie?{'RequestVerificationToken':csrf}:{Authorization:'Bearer '+token}),...opts.headers}})
+ if(!r.ok)throw Error('HTTP '+r.status)
+ return r
+}
+async function api(path,opts){return (await request('/api/v1/'+path,opts)).json()}
+function node(parent,tag,text){const n=document.createElement(tag);n.textContent=text;parent.append(n);return n}
+function table(title,rows,open){
+ const section=node($('data'),'section','')
+ node(section,'h3',title)
+ if(!rows.length){node(section,'p','No records');return}
+ const t=node(section,'table',''),tr=node(t,'tr','')
+ for(const k of Object.keys(rows[0]))node(tr,'th',k.replaceAll('_',' ').replace(/([a-z])([A-Z])/g,'$1 $2'))
+ for(const row of rows){
+   const tr=node(t,'tr','')
+   for(const [k,v] of Object.entries(row)){
+    const td=node(tr,'td','')
+    if(open&&k==='orderId')node(td,'button',v).onclick=()=>open(row)
+    else td.textContent=v??'—'
+    if(v==='Succeeded'||v==='Finalized'||v==='Available')td.className='good'
+   }
+ }
+}
+function amount(value){
+ const n=BigInt(value),s=n<0n?-n:n
+ return (n<0n?'−':'')+(s/100n).toLocaleString('en-US')+'.'+String(s%100n).padStart(2,'0')
+}
+function overview(rows,health){
+ if(!rows.length)node($('data'),'section','No payments for these filters.')
+ for(const r of rows){
+   const grid=node($('data'),'div',''); grid.className='grid'
+   const metric=(title,value,detail)=>{
+     const card=node(grid,'div',title);card.className='card'
+     node(card,'b',value);node(card,'span',detail)
+   }
+   metric('Net collected · '+r.currency,amount(BigInt(r.captured)-BigInt(r.refunded)),r.payments+' payments')
+   metric('Captured · '+r.currency,amount(r.captured),'Gross amount')
+   metric('Refunded · '+r.currency,amount(r.refunded),'Confirmed returns')
+   metric('Success rate',r.success===null?'—':r.success+'%',r.unknown+' unknown · '+r.pending+' pending')
+   table('Payment status · '+r.currency,[{payments:r.payments,pending:r.pending,unknown:r.unknown,processing_or_review:r.other_open,terminal:r.payments-r.pending-r.unknown-r.other_open}])
+ }
+ if(health){
+   const age=health.queue.map(q=>new Date(q.oldest).getTime())
+   const oldest=age.length?Math.max(0,Math.floor((Date.now()-Math.min(...age))/1000))+'s':'No waiting jobs'
+   table('Gateway health',health.accounts.map(a=>({account:a.id,circuit:a.blocked_until?'Open':'Available',consecutive_errors:a.failures,next_probe:a.blocked_until})))
+   node($('data'),'p','Oldest job · '+oldest+'   /   Open investigations · '+health.open)
+ }
+}
+async function load(url){
+ lastUrl=url;$('state').textContent='Loading…'
+ try{
+ const result=await api(url)
+ if(url!==lastUrl)return
+ $('data').replaceChildren()
+ if(url.startsWith('overview')){
+ const health=scopes.includes('operations.read')?await api('operations/health'):null
+ if(url===lastUrl)overview(result,health)
+ }else if(result.items){
+ table('Payments · minor units',result.items,scopes.includes('support.read')?r=>load('payments/'+r.paymentId+'/timeline'):null)
+ if(result.nextCursor)node($('data'),'button','Next page').onclick=()=>load(url.split('&cursor=')[0]+'&cursor='+result.nextCursor)
+ }else if(Array.isArray(result))table(url.includes('timeline')?'Timeline':view,result)
+ else for(const [k,v] of Object.entries(result))table(k,Array.isArray(v)?v:[{value:v}])
+ $('state').textContent='Updated '+new Date().toLocaleTimeString()
+ }catch(e){$('state').textContent='Data unavailable · '+e.message}
+}
+function select(name,path){
+ view=name
+ $('heading').textContent=name==='Overview'?'Payment overview':name
+ for(const btn of $('tabs').children)btn.classList.toggle('active',btn.textContent===name)
+ const f=$('filters');f.replaceChildren()
+ const form=node(f,'form','')
+ const inputs=name==='Payments'?['orderId','status']:name==='Overview'?['from','to','currency','account']:[]
+ for(const k of inputs){const i=node(form,'input','');i.name=k;i.placeholder=k;if(k==='from'||k==='to'){i.type='datetime-local';i.title=k;i.setAttribute('aria-label',k)}}
+ node(form,'button','Refresh')
+ form.onsubmit=e=>{
+ e.preventDefault();const p=new URLSearchParams()
+ for(const [k,v] of new FormData(form))if(v)p.set(k,['from','to'].includes(k)?new Date(v).toISOString():v)
+ load(path+'?'+p)
+ }
+ if(name==='Operations'&&scopes.includes('operations.write')){
+ const action=node(f,'form','')
+ action.innerHTML='<select name="op"><option>requery</option><option>replay</option></select><input name="id" required placeholder="Operation or job UUID"><input required name="reason" placeholder="Reason code"><button>Submit</button>'
+ action.onsubmit=async e=>{
+ e.preventDefault()
+ const values=new FormData(action),op=values.get('op')
+ try{await api((op==='requery'?'operations/':'dead-letters/')+encodeURIComponent(values.get('id'))+'/'+op,{method:'POST',headers:{'Content-Type':'application/json','Idempotency-Key':crypto.randomUUID()},body:JSON.stringify({reasonCode:values.get('reason')})});form.requestSubmit()}catch(err){$('state').textContent=err.message}
+ }
+ }
+ form.requestSubmit()
+}
+async function connect(id){
+ const sep=String.fromCharCode(30)
+ while(id===session){
+ try{
+ const info=await (await request('/updates/negotiate?negotiateVersion=1',{method:'POST'})).json()
+ const path='/updates?id='+encodeURIComponent(info.connectionToken)
+ await request(path)
+ const send=msg=>request(path,{method:'POST',body:JSON.stringify(msg)+sep})
+ await send({protocol:'json',version:1})
+ await request(path)
+ await send({type:1,target:'Join',arguments:[merchant],invocationId:'1'})
+ while(id===session){
+ const r=await request(path)
+ if(r.status===204)throw Error()
+ const body=await r.text()
+ if(body.includes('"error"'))throw Error()
+ $('live').textContent='Live'
+ if(body.includes('"target":"change"'))await load(lastUrl)
+ await send({type:6})
+ }
+ }catch{if(id!==session)return;$('live').textContent='Reconnecting · polling every 10s';await new Promise(r=>setTimeout(r,10000));if(id===session)await load(lastUrl)}
+ }
+}
+$('login').onsubmit=async e=>{
+ e.preventDefault();token=$('credential').value.trim();$('credential').value='';session++;cookie=false
+ $('tabs').replaceChildren();$('data').replaceChildren();$('filters').replaceChildren()
+ try{
+ const claims=JSON.parse(atob(token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')))
+ if(location.protocol==="https:"){
+  await request("/panel/session",{method:"POST"});cookie=true;token="";csrf=(await (await request("/panel/csrf")).json()).token
+ }
+ scopes=claims.scope.split(' ');merchant=claims.merchant
+ $('shop').textContent=merchant
+ for(const [name,path,scope] of [['Overview','overview','payments.read'],['Payments','payments','payments.read'],['Finance','finance','finance.read'],['Operations','operations/health','operations.read']]){
+ if(scopes.includes(scope))node($('tabs'),'button',name).onclick=()=>select(name,path)
+ }
+ if(!$('tabs').firstChild)throw Error()
+ await api(scopes.includes('payments.read')?'overview':scopes.includes('finance.read')?'finance':'operations/health')
+ $('login').hidden=true;$('logout').hidden=false
+ $('tabs').firstChild.click()
+ if(scopes.includes('payments.read'))connect(session)
+ }catch{$('state').textContent='Invalid local identity'}
+}
+</script></body></html>

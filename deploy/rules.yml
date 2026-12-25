@@ -1,0 +1,9 @@
+groups:
+  - name: payflow
+    rules:
+      - alert: PublicationDelayed
+        expr: payflow_outbox_age_seconds > 60
+      - alert: UnknownOverThirtyMinutes
+        expr: payflow_stale_unknown > 0
+      - alert: DeadLetter
+        expr: payflow_dead_letters > 0

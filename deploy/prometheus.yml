@@ -1,0 +1,11 @@
+global:
+  scrape_interval: 10s
+rule_files: [/etc/prometheus/payflow-rules.yml]
+scrape_configs:
+  - job_name: payflow
+    metrics_path: /telemetry
+    static_configs:
+      - targets: ["api:8081","worker:8080"]
+  - job_name: payflow-queue
+    static_configs:
+      - targets: ["api:8081"]

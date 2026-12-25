@@ -1,0 +1,2861 @@
+{
+  "openapi": "3.1.1",
+  "info": {
+    "title": "PayFlow.Api | v1",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:5180/"
+    }
+  ],
+  "paths": {
+    "/panel/csrf": {
+      "get": {
+        "tags": [
+          "PayFlow.Api"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnonymousTypeOfstring"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/health/live": {
+      "get": {
+        "tags": [
+          "PayFlow.Api"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/health/ready": {
+      "get": {
+        "tags": [
+          "PayFlow.Api"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/webhooks/{provider}/{account}": {
+      "post": {
+        "tags": [
+          "PayFlow.Api"
+        ],
+        "description": "Signed raw JSON. Duplicate events are acknowledged after durable storage.",
+        "parameters": [
+          {
+            "name": "provider",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "account",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Signature",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "hex-encoded-HMAC"
+          },
+          {
+            "name": "X-Timestamp",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "1790000000"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Stored"
+          },
+          "400": {
+            "description": "invalid_input",
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "type": "about:blank",
+                  "title": "invalid_input",
+                  "status": 400,
+                  "code": "invalid_input",
+                  "traceId": "example",
+                  "errors": [
+                    "invalid_input"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "unauthorized",
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "type": "about:blank",
+                  "title": "unauthorized",
+                  "status": 401,
+                  "code": "unauthorized",
+                  "traceId": "example",
+                  "errors": [
+                    "unauthorized"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "insufficient_scope",
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "type": "about:blank",
+                  "title": "insufficient_scope",
+                  "status": 403,
+                  "code": "insufficient_scope",
+                  "traceId": "example",
+                  "errors": [
+                    "insufficient_scope"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "type": "about:blank",
+                  "title": "not_found",
+                  "status": 404,
+                  "code": "not_found",
+                  "traceId": "example",
+                  "errors": [
+                    "not_found"
+                  ]
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "idempotency_conflict",
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "type": "about:blank",
+                  "title": "idempotency_conflict",
+                  "status": 409,
+                  "code": "idempotency_conflict",
+                  "traceId": "example",
+                  "errors": [
+                    "idempotency_conflict"
+                  ]
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unsupported_currency",
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "type": "about:blank",
+                  "title": "unsupported_currency",
+                  "status": 422,
+                  "code": "unsupported_currency",
+                  "traceId": "example",
+                  "errors": [
+                    "unsupported_currency"
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "rate_limited",
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "type": "about:blank",
+                  "title": "rate_limited",
+                  "status": 429,
+                  "code": "rate_limited",
+                  "traceId": "example",
+                  "errors": [
+                    "rate_limited"
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "service_unavailable",
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "type": "about:blank",
+                  "title": "service_unavailable",
+                  "status": 503,
+                  "code": "service_unavailable",
+                  "traceId": "example",
+                  "errors": [
+                    "service_unavailable"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/panel/session": {
+      "post": {
+        "tags": [
+          "PayFlow.Api"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/metrics": {
+      "get": {
+        "tags": [
+          "PayFlow.Api"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/payments": {
+      "post": {
+        "tags": [
+          "PayFlow.Api"
+        ],
+        "description": "Use the required bearer scope. A matching retry returns the original receipt and Location.",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "demo-payment-0001"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PaymentRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Accepted",
+            "content": {
+              "application/json": {
+                "example": {
+                  "paymentId": "018fa215-1011-7000-8000-000000000001",
+                  "orderId": "ORD-1001",
+                  "status": "Pending"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "invalid_input",
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "type": "about:blank",
+                  "title": "invalid_input",
+                  "status": 400,
+                  "code": "invalid_input",
+                  "traceId": "example",
+                  "errors": [
+                    "invalid_input"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "unauthorized",
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "type": "about:blank",
+                  "title": "unauthorized",
+                  "status": 401,
+                  "code": "unauthorized",
+                  "traceId": "example",
+                  "errors": [
+                    "unauthorized"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "insufficient_scope",
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "type": "about:blank",
+                  "title": "insufficient_scope",
+                  "status": 403,
+                  "code": "insufficient_scope",
+                  "traceId": "example",
+                  "errors": [
+                    "insufficient_scope"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "type": "about:blank",
+                  "title": "not_found",
+                  "status": 404,
+                  "code": "not_found",
+                  "traceId": "example",
+                  "errors": [
+                    "not_found"
+                  ]
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "idempotency_conflict",
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "type": "about:blank",
+                  "title": "idempotency_conflict",
+                  "status": 409,
+                  "code": "idempotency_conflict",
+                  "traceId": "example",
+                  "errors": [
+                    "idempotency_conflict"
+                  ]
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unsupported_currency",
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "type": "about:blank",
+                  "title": "unsupported_currency",
+                  "status": 422,
+                  "code": "unsupported_currency",
+                  "traceId": "example",
+                  "errors": [
+                    "unsupported_currency"
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "rate_limited",
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "type": "about:blank",
+                  "title": "rate_limited",
+                  "status": 429,
+                  "code": "rate_limited",
+                  "traceId": "example",
+                  "errors": [
+                    "rate_limited"
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "service_unavailable",
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "type": "about:blank",
+                  "title": "service_unavailable",
+                  "status": 503,
+                  "code": "service_unavailable",
+                  "traceId": "example",
+                  "errors": [
+                    "service_unavailable"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "PayFlow.Api"
+        ],
+        "description": "Read the current state in the authenticated merchant scope.",
+        "parameters": [
+          {
+            "name": "orderId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Current state",
+            "content": {
+              "application/json": {
+                "example": {
+                  "items": [ ],
+                  "nextCursor": null
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "invalid_input",
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "type": "about:blank",
+                  "title": "invalid_input",
+                  "status": 400,
+                  "code": "invalid_input",
+                  "traceId": "example",
+                  "errors": [
+                    "invalid_input"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "unauthorized",
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "type": "about:blank",
+                  "title": "unauthorized",
+                  "status": 401,
+                  "code": "unauthorized",
+                  "traceId": "example",
+                  "errors": [
+                    "unauthorized"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "insufficient_scope",
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "type": "about:blank",
+                  "title": "insufficient_scope",
+                  "status": 403,
+                  "code": "insufficient_scope",
+                  "traceId": "example",
+                  "errors": [
+                    "insufficient_scope"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "type": "about:blank",
+                  "title": "not_found",
+                  "status": 404,
+                  "code": "not_found",
+                  "traceId": "example",
+                  "errors": [
+                    "not_found"
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "rate_limited",
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "type": "about:blank",
+                  "title": "rate_limited",
+                  "status": 429,
+                  "code": "rate_limited",
+                  "traceId": "example",
+                  "errors": [
+                    "rate_limited"
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "service_unavailable",
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "type": "about:blank",
+                  "title": "service_unavailable",
+                  "status": 503,
+                  "code": "service_unavailable",
+                  "traceId": "example",
+                  "errors": [
+                    "service_unavailable"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/payments/{id}/refunds": {
+      "post": {
+        "tags": [
+          "PayFlow.Api"
+        ],
+        "description": "Use the required bearer scope. A matching retry returns the original receipt and Location.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "demo-payment-0001"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefundRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Accepted",
+            "content": {
+              "application/json": {
+                "example": {
+                  "paymentId": "018fa215-1011-7000-8000-000000000001",
+                  "refundId": "018fa215-1011-7000-8000-000000000002",
+                  "status": "Pending"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "invalid_input",
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "type": "about:blank",
+                  "title": "invalid_input",
+                  "status": 400,
+                  "code": "invalid_input",
+                  "traceId": "example",
+                  "errors": [
+                    "invalid_input"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "unauthorized",
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "type": "about:blank",
+                  "title": "unauthorized",
+                  "status": 401,
+                  "code": "unauthorized",
+                  "traceId": "example",
+                  "errors": [
+                    "unauthorized"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "insufficient_scope",
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "type": "about:blank",
+                  "title": "insufficient_scope",
+                  "status": 403,
+                  "code": "insufficient_scope",
+                  "traceId": "example",
+                  "errors": [
+                    "insufficient_scope"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "type": "about:blank",
+                  "title": "not_found",
+                  "status": 404,
+                  "code": "not_found",
+                  "traceId": "example",
+                  "errors": [
+                    "not_found"
+                  ]
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "idempotency_conflict",
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "type": "about:blank",
+                  "title": "idempotency_conflict",
+                  "status": 409,
+                  "code": "idempotency_conflict",
+                  "traceId": "example",
+                  "errors": [
+                    "idempotency_conflict"
+                  ]
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unsupported_currency",
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "type": "about:blank",
+                  "title": "unsupported_currency",
+                  "status": 422,
+                  "code": "unsupported_currency",
+                  "traceId": "example",
+                  "errors": [
+                    "unsupported_currency"
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "rate_limited",
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "type": "about:blank",
+                  "title": "rate_limited",
+                  "status": 429,
+                  "code": "rate_limited",
+                  "traceId": "example",
+                  "errors": [
+                    "rate_limited"
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "service_unavailable",
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "type": "about:blank",
+                  "title": "service_unavailable",
+                  "status": 503,
+                  "code": "service_unavailable",
+                  "traceId": "example",
+                  "errors": [
+                    "service_unavailable"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/payments/{id}": {
+      "get": {
+        "tags": [
+          "PayFlow.Api"
+        ],
+        "description": "Read the current state in the authenticated merchant scope.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Current state",
+            "content": {
+              "application/json": {
+                "example": {
+                  "paymentId": "018fa215-1011-7000-8000-000000000001",
+                  "orderId": "ORD-1001",
+                  "status": "Succeeded",
+                  "amountMinor": 12500,
+                  "capturedMinor": 12500,
+                  "refundedMinor": 2500,
+                  "reservedMinor": 0,
+                  "availableToRefundMinor": 10000,
+                  "currency": "AED",
+                  "refundStatus": "Partial"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "invalid_input",
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "type": "about:blank",
+                  "title": "invalid_input",
+                  "status": 400,
+                  "code": "invalid_input",
+                  "traceId": "example",
+                  "errors": [
+                    "invalid_input"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "unauthorized",
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "type": "about:blank",
+                  "title": "unauthorized",
+                  "status": 401,
+                  "code": "unauthorized",
+                  "traceId": "example",
+                  "errors": [
+                    "unauthorized"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "insufficient_scope",
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "type": "about:blank",
+                  "title": "insufficient_scope",
+                  "status": 403,
+                  "code": "insufficient_scope",
+                  "traceId": "example",
+                  "errors": [
+                    "insufficient_scope"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "type": "about:blank",
+                  "title": "not_found",
+                  "status": 404,
+                  "code": "not_found",
+                  "traceId": "example",
+                  "errors": [
+                    "not_found"
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "rate_limited",
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "type": "about:blank",
+                  "title": "rate_limited",
+                  "status": 429,
+                  "code": "rate_limited",
+                  "traceId": "example",
+                  "errors": [
+                    "rate_limited"
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "service_unavailable",
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "type": "about:blank",
+                  "title": "service_unavailable",
+                  "status": 503,
+                  "code": "service_unavailable",
+                  "traceId": "example",
+                  "errors": [
+                    "service_unavailable"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/refunds/{id}": {
+      "get": {
+        "tags": [
+          "PayFlow.Api"
+        ],
+        "description": "Read the current state in the authenticated merchant scope.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Current state",
+            "content": {
+              "application/json": {
+                "example": {
+                  "paymentId": "018fa215-1011-7000-8000-000000000001",
+                  "refundId": "018fa215-1011-7000-8000-000000000002",
+                  "amountMinor": 2500,
+                  "status": "Succeeded"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "invalid_input",
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "type": "about:blank",
+                  "title": "invalid_input",
+                  "status": 400,
+                  "code": "invalid_input",
+                  "traceId": "example",
+                  "errors": [
+                    "invalid_input"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "unauthorized",
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "type": "about:blank",
+                  "title": "unauthorized",
+                  "status": 401,
+                  "code": "unauthorized",
+                  "traceId": "example",
+                  "errors": [
+                    "unauthorized"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "insufficient_scope",
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "type": "about:blank",
+                  "title": "insufficient_scope",
+                  "status": 403,
+                  "code": "insufficient_scope",
+                  "traceId": "example",
+                  "errors": [
+                    "insufficient_scope"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "type": "about:blank",
+                  "title": "not_found",
+                  "status": 404,
+                  "code": "not_found",
+                  "traceId": "example",
+                  "errors": [
+                    "not_found"
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "rate_limited",
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "type": "about:blank",
+                  "title": "rate_limited",
+                  "status": 429,
+                  "code": "rate_limited",
+                  "traceId": "example",
+                  "errors": [
+                    "rate_limited"
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "service_unavailable",
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "type": "about:blank",
+                  "title": "service_unavailable",
+                  "status": 503,
+                  "code": "service_unavailable",
+                  "traceId": "example",
+                  "errors": [
+                    "service_unavailable"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/payments/{id}/timeline": {
+      "get": {
+        "tags": [
+          "PayFlow.Api"
+        ],
+        "description": "Read the current state in the authenticated merchant scope.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Current state",
+            "content": {
+              "application/json": {
+                "example": [
+                  {
+                    "type": "PaymentSucceeded",
+                    "reason": "Succeeded",
+                    "time": "2026-01-02T10:00:00Z",
+                    "correlationId": "018fa215-1011-7000-8000-000000000001"
+                  }
+                ]
+              }
+            }
+          },
+          "400": {
+            "description": "invalid_input",
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "type": "about:blank",
+                  "title": "invalid_input",
+                  "status": 400,
+                  "code": "invalid_input",
+                  "traceId": "example",
+                  "errors": [
+                    "invalid_input"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "unauthorized",
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "type": "about:blank",
+                  "title": "unauthorized",
+                  "status": 401,
+                  "code": "unauthorized",
+                  "traceId": "example",
+                  "errors": [
+                    "unauthorized"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "insufficient_scope",
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "type": "about:blank",
+                  "title": "insufficient_scope",
+                  "status": 403,
+                  "code": "insufficient_scope",
+                  "traceId": "example",
+                  "errors": [
+                    "insufficient_scope"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "type": "about:blank",
+                  "title": "not_found",
+                  "status": 404,
+                  "code": "not_found",
+                  "traceId": "example",
+                  "errors": [
+                    "not_found"
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "rate_limited",
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "type": "about:blank",
+                  "title": "rate_limited",
+                  "status": 429,
+                  "code": "rate_limited",
+                  "traceId": "example",
+                  "errors": [
+                    "rate_limited"
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "service_unavailable",
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "type": "about:blank",
+                  "title": "service_unavailable",
+                  "status": 503,
+                  "code": "service_unavailable",
+                  "traceId": "example",
+                  "errors": [
+                    "service_unavailable"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/overview": {
+      "get": {
+        "tags": [
+          "PayFlow.Api"
+        ],
+        "description": "Read the current state in the authenticated merchant scope.",
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "currency",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "account",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Current state",
+            "content": {
+              "application/json": {
+                "example": [
+                  {
+                    "currency": "AED",
+                    "payments": 1,
+                    "captured": "12500",
+                    "refunded": "2500",
+                    "success": 100
+                  }
+                ]
+              }
+            }
+          },
+          "400": {
+            "description": "invalid_input",
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "type": "about:blank",
+                  "title": "invalid_input",
+                  "status": 400,
+                  "code": "invalid_input",
+                  "traceId": "example",
+                  "errors": [
+                    "invalid_input"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "unauthorized",
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "type": "about:blank",
+                  "title": "unauthorized",
+                  "status": 401,
+                  "code": "unauthorized",
+                  "traceId": "example",
+                  "errors": [
+                    "unauthorized"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "insufficient_scope",
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "type": "about:blank",
+                  "title": "insufficient_scope",
+                  "status": 403,
+                  "code": "insufficient_scope",
+                  "traceId": "example",
+                  "errors": [
+                    "insufficient_scope"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "type": "about:blank",
+                  "title": "not_found",
+                  "status": 404,
+                  "code": "not_found",
+                  "traceId": "example",
+                  "errors": [
+                    "not_found"
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "rate_limited",
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "type": "about:blank",
+                  "title": "rate_limited",
+                  "status": 429,
+                  "code": "rate_limited",
+                  "traceId": "example",
+                  "errors": [
+                    "rate_limited"
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "service_unavailable",
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "type": "about:blank",
+                  "title": "service_unavailable",
+                  "status": 503,
+                  "code": "service_unavailable",
+                  "traceId": "example",
+                  "errors": [
+                    "service_unavailable"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/finance": {
+      "get": {
+        "tags": [
+          "PayFlow.Api"
+        ],
+        "description": "Read the current state in the authenticated merchant scope.",
+        "responses": {
+          "200": {
+            "description": "Current state",
+            "content": {
+              "application/json": {
+                "example": {
+                  "batches": [ ],
+                  "exceptions": [ ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "invalid_input",
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "type": "about:blank",
+                  "title": "invalid_input",
+                  "status": 400,
+                  "code": "invalid_input",
+                  "traceId": "example",
+                  "errors": [
+                    "invalid_input"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "unauthorized",
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "type": "about:blank",
+                  "title": "unauthorized",
+                  "status": 401,
+                  "code": "unauthorized",
+                  "traceId": "example",
+                  "errors": [
+                    "unauthorized"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "insufficient_scope",
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "type": "about:blank",
+                  "title": "insufficient_scope",
+                  "status": 403,
+                  "code": "insufficient_scope",
+                  "traceId": "example",
+                  "errors": [
+                    "insufficient_scope"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "type": "about:blank",
+                  "title": "not_found",
+                  "status": 404,
+                  "code": "not_found",
+                  "traceId": "example",
+                  "errors": [
+                    "not_found"
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "rate_limited",
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "type": "about:blank",
+                  "title": "rate_limited",
+                  "status": 429,
+                  "code": "rate_limited",
+                  "traceId": "example",
+                  "errors": [
+                    "rate_limited"
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "service_unavailable",
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "type": "about:blank",
+                  "title": "service_unavailable",
+                  "status": 503,
+                  "code": "service_unavailable",
+                  "traceId": "example",
+                  "errors": [
+                    "service_unavailable"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/reconciliation/runs": {
+      "post": {
+        "tags": [
+          "PayFlow.Api"
+        ],
+        "description": "Use the required bearer scope. A matching retry returns the original receipt and Location.",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "demo-payment-0001"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReconcileRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Accepted",
+            "content": {
+              "application/json": {
+                "example": {
+                  "runId": "018fa215-1011-7000-8000-000000000001"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "invalid_input",
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "type": "about:blank",
+                  "title": "invalid_input",
+                  "status": 400,
+                  "code": "invalid_input",
+                  "traceId": "example",
+                  "errors": [
+                    "invalid_input"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "unauthorized",
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "type": "about:blank",
+                  "title": "unauthorized",
+                  "status": 401,
+                  "code": "unauthorized",
+                  "traceId": "example",
+                  "errors": [
+                    "unauthorized"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "insufficient_scope",
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "type": "about:blank",
+                  "title": "insufficient_scope",
+                  "status": 403,
+                  "code": "insufficient_scope",
+                  "traceId": "example",
+                  "errors": [
+                    "insufficient_scope"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "type": "about:blank",
+                  "title": "not_found",
+                  "status": 404,
+                  "code": "not_found",
+                  "traceId": "example",
+                  "errors": [
+                    "not_found"
+                  ]
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "idempotency_conflict",
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "type": "about:blank",
+                  "title": "idempotency_conflict",
+                  "status": 409,
+                  "code": "idempotency_conflict",
+                  "traceId": "example",
+                  "errors": [
+                    "idempotency_conflict"
+                  ]
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unsupported_currency",
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "type": "about:blank",
+                  "title": "unsupported_currency",
+                  "status": 422,
+                  "code": "unsupported_currency",
+                  "traceId": "example",
+                  "errors": [
+                    "unsupported_currency"
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "rate_limited",
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "type": "about:blank",
+                  "title": "rate_limited",
+                  "status": 429,
+                  "code": "rate_limited",
+                  "traceId": "example",
+                  "errors": [
+                    "rate_limited"
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "service_unavailable",
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "type": "about:blank",
+                  "title": "service_unavailable",
+                  "status": 503,
+                  "code": "service_unavailable",
+                  "traceId": "example",
+                  "errors": [
+                    "service_unavailable"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/settlements": {
+      "post": {
+        "tags": [
+          "PayFlow.Api"
+        ],
+        "description": "Use the required bearer scope. A matching retry returns the original receipt and Location.",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "demo-payment-0001"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SettlementRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Accepted",
+            "content": {
+              "application/json": {
+                "example": {
+                  "batchId": "018fa215-1011-7000-8000-000000000001"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "invalid_input",
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "type": "about:blank",
+                  "title": "invalid_input",
+                  "status": 400,
+                  "code": "invalid_input",
+                  "traceId": "example",
+                  "errors": [
+                    "invalid_input"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "unauthorized",
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "type": "about:blank",
+                  "title": "unauthorized",
+                  "status": 401,
+                  "code": "unauthorized",
+                  "traceId": "example",
+                  "errors": [
+                    "unauthorized"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "insufficient_scope",
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "type": "about:blank",
+                  "title": "insufficient_scope",
+                  "status": 403,
+                  "code": "insufficient_scope",
+                  "traceId": "example",
+                  "errors": [
+                    "insufficient_scope"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "type": "about:blank",
+                  "title": "not_found",
+                  "status": 404,
+                  "code": "not_found",
+                  "traceId": "example",
+                  "errors": [
+                    "not_found"
+                  ]
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "idempotency_conflict",
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "type": "about:blank",
+                  "title": "idempotency_conflict",
+                  "status": 409,
+                  "code": "idempotency_conflict",
+                  "traceId": "example",
+                  "errors": [
+                    "idempotency_conflict"
+                  ]
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unsupported_currency",
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "type": "about:blank",
+                  "title": "unsupported_currency",
+                  "status": 422,
+                  "code": "unsupported_currency",
+                  "traceId": "example",
+                  "errors": [
+                    "unsupported_currency"
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "rate_limited",
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "type": "about:blank",
+                  "title": "rate_limited",
+                  "status": 429,
+                  "code": "rate_limited",
+                  "traceId": "example",
+                  "errors": [
+                    "rate_limited"
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "service_unavailable",
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "type": "about:blank",
+                  "title": "service_unavailable",
+                  "status": 503,
+                  "code": "service_unavailable",
+                  "traceId": "example",
+                  "errors": [
+                    "service_unavailable"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/reconciliation/runs/{id}": {
+      "get": {
+        "tags": [
+          "PayFlow.Api"
+        ],
+        "description": "Read the current state in the authenticated merchant scope.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Current state",
+            "content": {
+              "application/json": {
+                "example": {
+                  "run": {
+                    "id": "018fa215-1011-7000-8000-000000000001",
+                    "complete": true,
+                    "lines": 2
+                  },
+                  "issues": [ ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "invalid_input",
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "type": "about:blank",
+                  "title": "invalid_input",
+                  "status": 400,
+                  "code": "invalid_input",
+                  "traceId": "example",
+                  "errors": [
+                    "invalid_input"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "unauthorized",
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "type": "about:blank",
+                  "title": "unauthorized",
+                  "status": 401,
+                  "code": "unauthorized",
+                  "traceId": "example",
+                  "errors": [
+                    "unauthorized"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "insufficient_scope",
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "type": "about:blank",
+                  "title": "insufficient_scope",
+                  "status": 403,
+                  "code": "insufficient_scope",
+                  "traceId": "example",
+                  "errors": [
+                    "insufficient_scope"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "type": "about:blank",
+                  "title": "not_found",
+                  "status": 404,
+                  "code": "not_found",
+                  "traceId": "example",
+                  "errors": [
+                    "not_found"
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "rate_limited",
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "type": "about:blank",
+                  "title": "rate_limited",
+                  "status": 429,
+                  "code": "rate_limited",
+                  "traceId": "example",
+                  "errors": [
+                    "rate_limited"
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "service_unavailable",
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "type": "about:blank",
+                  "title": "service_unavailable",
+                  "status": 503,
+                  "code": "service_unavailable",
+                  "traceId": "example",
+                  "errors": [
+                    "service_unavailable"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/settlements/{id}": {
+      "get": {
+        "tags": [
+          "PayFlow.Api"
+        ],
+        "description": "Read the current state in the authenticated merchant scope.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Current state",
+            "content": {
+              "application/json": {
+                "example": {
+                  "batch": {
+                    "id": "018fa215-1011-7000-8000-000000000001",
+                    "status": "Finalized",
+                    "net": 10000
+                  },
+                  "items": [
+                    {
+                      "operation": "018fa215-1011-7000-8000-000000000001",
+                      "signed_minor": 10000
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "invalid_input",
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "type": "about:blank",
+                  "title": "invalid_input",
+                  "status": 400,
+                  "code": "invalid_input",
+                  "traceId": "example",
+                  "errors": [
+                    "invalid_input"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "unauthorized",
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "type": "about:blank",
+                  "title": "unauthorized",
+                  "status": 401,
+                  "code": "unauthorized",
+                  "traceId": "example",
+                  "errors": [
+                    "unauthorized"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "insufficient_scope",
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "type": "about:blank",
+                  "title": "insufficient_scope",
+                  "status": 403,
+                  "code": "insufficient_scope",
+                  "traceId": "example",
+                  "errors": [
+                    "insufficient_scope"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "type": "about:blank",
+                  "title": "not_found",
+                  "status": 404,
+                  "code": "not_found",
+                  "traceId": "example",
+                  "errors": [
+                    "not_found"
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "rate_limited",
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "type": "about:blank",
+                  "title": "rate_limited",
+                  "status": 429,
+                  "code": "rate_limited",
+                  "traceId": "example",
+                  "errors": [
+                    "rate_limited"
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "service_unavailable",
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "type": "about:blank",
+                  "title": "service_unavailable",
+                  "status": 503,
+                  "code": "service_unavailable",
+                  "traceId": "example",
+                  "errors": [
+                    "service_unavailable"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/operations/health": {
+      "get": {
+        "tags": [
+          "PayFlow.Api"
+        ],
+        "description": "Read the current state in the authenticated merchant scope.",
+        "responses": {
+          "200": {
+            "description": "Current state",
+            "content": {
+              "application/json": {
+                "example": {
+                  "open": 0,
+                  "accounts": [ ],
+                  "queue": [ ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "invalid_input",
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "type": "about:blank",
+                  "title": "invalid_input",
+                  "status": 400,
+                  "code": "invalid_input",
+                  "traceId": "example",
+                  "errors": [
+                    "invalid_input"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "unauthorized",
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "type": "about:blank",
+                  "title": "unauthorized",
+                  "status": 401,
+                  "code": "unauthorized",
+                  "traceId": "example",
+                  "errors": [
+                    "unauthorized"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "insufficient_scope",
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "type": "about:blank",
+                  "title": "insufficient_scope",
+                  "status": 403,
+                  "code": "insufficient_scope",
+                  "traceId": "example",
+                  "errors": [
+                    "insufficient_scope"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "type": "about:blank",
+                  "title": "not_found",
+                  "status": 404,
+                  "code": "not_found",
+                  "traceId": "example",
+                  "errors": [
+                    "not_found"
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "rate_limited",
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "type": "about:blank",
+                  "title": "rate_limited",
+                  "status": 429,
+                  "code": "rate_limited",
+                  "traceId": "example",
+                  "errors": [
+                    "rate_limited"
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "service_unavailable",
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "type": "about:blank",
+                  "title": "service_unavailable",
+                  "status": 503,
+                  "code": "service_unavailable",
+                  "traceId": "example",
+                  "errors": [
+                    "service_unavailable"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/operations/{id}/requery": {
+      "post": {
+        "tags": [
+          "PayFlow.Api"
+        ],
+        "description": "Use the required bearer scope. A matching retry returns the original receipt and Location.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "demo-payment-0001"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Reason"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Accepted",
+            "content": {
+              "application/json": {
+                "example": {
+                  "auditId": "018fa215-1011-7000-8000-000000000001"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "invalid_input",
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "type": "about:blank",
+                  "title": "invalid_input",
+                  "status": 400,
+                  "code": "invalid_input",
+                  "traceId": "example",
+                  "errors": [
+                    "invalid_input"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "unauthorized",
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "type": "about:blank",
+                  "title": "unauthorized",
+                  "status": 401,
+                  "code": "unauthorized",
+                  "traceId": "example",
+                  "errors": [
+                    "unauthorized"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "insufficient_scope",
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "type": "about:blank",
+                  "title": "insufficient_scope",
+                  "status": 403,
+                  "code": "insufficient_scope",
+                  "traceId": "example",
+                  "errors": [
+                    "insufficient_scope"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "type": "about:blank",
+                  "title": "not_found",
+                  "status": 404,
+                  "code": "not_found",
+                  "traceId": "example",
+                  "errors": [
+                    "not_found"
+                  ]
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "idempotency_conflict",
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "type": "about:blank",
+                  "title": "idempotency_conflict",
+                  "status": 409,
+                  "code": "idempotency_conflict",
+                  "traceId": "example",
+                  "errors": [
+                    "idempotency_conflict"
+                  ]
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unsupported_currency",
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "type": "about:blank",
+                  "title": "unsupported_currency",
+                  "status": 422,
+                  "code": "unsupported_currency",
+                  "traceId": "example",
+                  "errors": [
+                    "unsupported_currency"
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "rate_limited",
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "type": "about:blank",
+                  "title": "rate_limited",
+                  "status": 429,
+                  "code": "rate_limited",
+                  "traceId": "example",
+                  "errors": [
+                    "rate_limited"
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "service_unavailable",
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "type": "about:blank",
+                  "title": "service_unavailable",
+                  "status": 503,
+                  "code": "service_unavailable",
+                  "traceId": "example",
+                  "errors": [
+                    "service_unavailable"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/dead-letters/{id}/replay": {
+      "post": {
+        "tags": [
+          "PayFlow.Api"
+        ],
+        "description": "Use the required bearer scope. A matching retry returns the original receipt and Location.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "demo-payment-0001"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Reason"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Accepted",
+            "content": {
+              "application/json": {
+                "example": {
+                  "auditId": "018fa215-1011-7000-8000-000000000001"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "invalid_input",
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "type": "about:blank",
+                  "title": "invalid_input",
+                  "status": 400,
+                  "code": "invalid_input",
+                  "traceId": "example",
+                  "errors": [
+                    "invalid_input"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "unauthorized",
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "type": "about:blank",
+                  "title": "unauthorized",
+                  "status": 401,
+                  "code": "unauthorized",
+                  "traceId": "example",
+                  "errors": [
+                    "unauthorized"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "insufficient_scope",
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "type": "about:blank",
+                  "title": "insufficient_scope",
+                  "status": 403,
+                  "code": "insufficient_scope",
+                  "traceId": "example",
+                  "errors": [
+                    "insufficient_scope"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "type": "about:blank",
+                  "title": "not_found",
+                  "status": 404,
+                  "code": "not_found",
+                  "traceId": "example",
+                  "errors": [
+                    "not_found"
+                  ]
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "idempotency_conflict",
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "type": "about:blank",
+                  "title": "idempotency_conflict",
+                  "status": 409,
+                  "code": "idempotency_conflict",
+                  "traceId": "example",
+                  "errors": [
+                    "idempotency_conflict"
+                  ]
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unsupported_currency",
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "type": "about:blank",
+                  "title": "unsupported_currency",
+                  "status": 422,
+                  "code": "unsupported_currency",
+                  "traceId": "example",
+                  "errors": [
+                    "unsupported_currency"
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "rate_limited",
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "type": "about:blank",
+                  "title": "rate_limited",
+                  "status": 429,
+                  "code": "rate_limited",
+                  "traceId": "example",
+                  "errors": [
+                    "rate_limited"
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "service_unavailable",
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "type": "about:blank",
+                  "title": "service_unavailable",
+                  "status": 503,
+                  "code": "service_unavailable",
+                  "traceId": "example",
+                  "errors": [
+                    "service_unavailable"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AnonymousTypeOfIEnumerableOfObjectAndIEnumerableOfObject": {
+        "required": [
+          "batches",
+          "exceptions"
+        ],
+        "type": "object",
+        "properties": {
+          "batches": {
+            "type": [
+              "null",
+              "array"
+            ]
+          },
+          "exceptions": {
+            "type": [
+              "null",
+              "array"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "AnonymousTypeOfIEnumerableOfObjectAndIEnumerableOfObjectAndint": {
+        "required": [
+          "accounts",
+          "queue",
+          "open"
+        ],
+        "type": "object",
+        "properties": {
+          "accounts": {
+            "type": [
+              "null",
+              "array"
+            ]
+          },
+          "queue": {
+            "type": [
+              "null",
+              "array"
+            ]
+          },
+          "open": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false
+      },
+      "AnonymousTypeOfIEnumerableOfObjectAndObject": {
+        "required": [
+          "items",
+          "nextCursor"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": [
+              "null",
+              "array"
+            ]
+          },
+          "nextCursor": { }
+        },
+        "additionalProperties": false
+      },
+      "AnonymousTypeOfObjectAndIEnumerableOfObject": {
+        "required": [
+          "run",
+          "issues"
+        ],
+        "type": "object",
+        "properties": {
+          "run": { },
+          "issues": {
+            "type": [
+              "null",
+              "array"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "AnonymousTypeOfstring": {
+        "required": [
+          "token"
+        ],
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "PaymentRequest": {
+        "required": [
+          "orderId",
+          "amountMinor",
+          "currency",
+          "paymentMethodToken"
+        ],
+        "type": "object",
+        "properties": {
+          "orderId": {
+            "type": "string"
+          },
+          "amountMinor": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "paymentMethodToken": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "Reason": {
+        "required": [
+          "reasonCode"
+        ],
+        "type": "object",
+        "properties": {
+          "reasonCode": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "ReconcileRequest": {
+        "required": [
+          "providerAccountId",
+          "businessDate"
+        ],
+        "type": "object",
+        "properties": {
+          "providerAccountId": {
+            "type": "string"
+          },
+          "businessDate": {
+            "type": "string",
+            "format": "date"
+          }
+        },
+        "additionalProperties": false
+      },
+      "RefundRequest": {
+        "required": [
+          "merchantRefundId",
+          "amountMinor",
+          "reasonCode"
+        ],
+        "type": "object",
+        "properties": {
+          "merchantRefundId": {
+            "type": "string"
+          },
+          "amountMinor": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "reasonCode": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "SettlementRequest": {
+        "required": [
+          "merchantId",
+          "providerAccountId",
+          "currency",
+          "businessDate"
+        ],
+        "type": "object",
+        "properties": {
+          "merchantId": {
+            "type": "string"
+          },
+          "providerAccountId": {
+            "type": "string"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "businessDate": {
+            "type": "string",
+            "format": "date"
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "PayFlow.Api"
+    }
+  ]
+}

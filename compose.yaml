@@ -1,0 +1,137 @@
+name: payflow
+x-service: &base
+  image: ${PAYFLOW_IMAGE:-payflow-lab:local}
+  pull_policy: never
+  logging:
+    driver: local
+    options: {max-size: "10m", max-file: "3"}
+
+  depends_on:
+    migrate: {condition: service_completed_successfully}
+  healthcheck:
+    test: ["CMD", "dotnet", "/app/Api/PayFlow.Api.dll", "probe"]
+    interval: 10s
+    timeout: 8s
+    retries: 12
+x-main: &main
+  ASPNETCORE_ENVIRONMENT: Test
+  Logging__LogLevel__Microsoft: Warning
+  HOOK_SHOP1_ATLAS: ${HOOK_SHOP1_ATLAS}
+  HOOK_SHOP2_ATLAS: ${HOOK_SHOP2_ATLAS}
+  HOOK_SHOP1_NOVA: ${HOOK_SHOP1_NOVA}
+  HOOK_SHOP2_NOVA: ${HOOK_SHOP2_NOVA}
+  DB: Host=postgres;Maximum Pool Size=32;Max Auto Prepare=64;Database=payflow;Username=postgres;GSS Encryption Mode=Disable;Password=${POSTGRES_PASSWORD}
+  ATLAS: http://atlas:8080
+  NOVA: http://nova:8080
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: payflow
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - data:/var/lib/postgresql/data
+      - ./deploy/create.sql:/docker-entrypoint-initdb.d/create.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL","pg_isready -h 127.0.0.1 -U postgres -d payflow"]
+      interval: 3s
+      retries: 30
+  migrate:
+    <<: *base
+    build: .
+    environment: *main
+    command: ["PayFlow.Api.dll","migrate"]
+    depends_on:
+      postgres: {condition: service_healthy}
+    healthcheck: {disable: true}
+  api:
+    <<: *base
+    environment:
+      <<: *main
+      JWT: ${JWT}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      ASPNETCORE_HTTP_PORTS: 8080;8081
+    command: ["PayFlow.Api.dll"]
+    ports: ["127.0.0.1:${PAYFLOW_PORT:-5180}:8080"]
+  worker:
+    <<: *base
+    environment:
+      <<: *main
+      Workers__Route: 5
+      Workers__Send: 6
+      Workers__Query: 5
+      DB: Host=postgres;Maximum Pool Size=21;Max Auto Prepare=64;Database=payflow;Username=postgres;GSS Encryption Mode=Disable;Password=${POSTGRES_PASSWORD}
+      BROKER: ${BROKER:-}
+      DELAYS: ${DELAYS:-5,15,60,300,900}
+    working_dir: /app/Worker
+    command: ["PayFlow.Worker.dll"]
+  atlas:
+    <<: *base
+    working_dir: /app/ProviderSimulator
+    command: ["PayFlow.ProviderSimulator.dll"]
+    environment:
+      ASPNETCORE_ENVIRONMENT: Test
+      HOOK_SHOP1_ATLAS: ${HOOK_SHOP1_ATLAS}
+      HOOK_SHOP2_ATLAS: ${HOOK_SHOP2_ATLAS}
+      Logging__LogLevel__Microsoft: Warning
+      PROVIDER: atlas
+      CALLBACK: http://api:8080
+      DB: Host=postgres;Maximum Pool Size=12;Max Auto Prepare=24;Database=atlas;Username=postgres;GSS Encryption Mode=Disable;Password=${POSTGRES_PASSWORD}
+  nova:
+    <<: *base
+    working_dir: /app/ProviderSimulator
+    command: ["PayFlow.ProviderSimulator.dll"]
+    environment:
+      ASPNETCORE_ENVIRONMENT: Test
+      HOOK_SHOP1_NOVA: ${HOOK_SHOP1_NOVA}
+      HOOK_SHOP2_NOVA: ${HOOK_SHOP2_NOVA}
+      Logging__LogLevel__Microsoft: Warning
+      PROVIDER: nova
+      CALLBACK: http://api:8080
+      DB: Host=postgres;Maximum Pool Size=12;Max Auto Prepare=24;Database=nova;Username=postgres;GSS Encryption Mode=Disable;Password=${POSTGRES_PASSWORD}
+  kafka-volume:
+    image: postgres:17-alpine
+    profiles: [distributed]
+    user: "0:0"
+    entrypoint: ["chown","1000:1000","/data"]
+    volumes: [kafka:/data]
+  kafka:
+    depends_on:
+      kafka-volume: {condition: service_completed_successfully}
+    image: apache/kafka:3.9.1
+    profiles: [distributed]
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_LOG_DIRS: /tmp/kafka-logs
+    volumes: [kafka:/tmp/kafka-logs]
+  consumer:
+    <<: *base
+    working_dir: /app/Worker
+    profiles: [distributed]
+    command: ["PayFlow.Worker.dll","consumer"]
+    environment:
+      <<: *main
+      DB: Host=postgres;Maximum Pool Size=4;Database=payflow;Username=postgres;GSS Encryption Mode=Disable;Password=${POSTGRES_PASSWORD}
+      BROKER: kafka:9092
+    healthcheck: {disable: true}
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    profiles: [observability]
+    volumes: ["./deploy/prometheus.yml:/etc/prometheus/prometheus.yml:ro","./deploy/rules.yml:/etc/prometheus/payflow-rules.yml:ro"]
+    ports: ["127.0.0.1:9090:9090"]
+  grafana:
+    image: grafana/grafana:12.1.1
+    profiles: [observability]
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD}
+    volumes: ["./deploy/datasource.yml:/etc/grafana/provisioning/datasources/payflow.yml:ro"]
+    ports: ["127.0.0.1:3000:3000"]
+volumes:
+  data:
+  kafka:

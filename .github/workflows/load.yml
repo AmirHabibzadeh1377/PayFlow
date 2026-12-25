@@ -1,0 +1,27 @@
+name: Sandbox load
+on:
+  workflow_dispatch:
+    inputs:
+      scenario:
+        type: choice
+        options: [healthy,duplicate,lost]
+        required: true
+permissions:
+  contents: read
+jobs:
+  load:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: grafana/setup-k6-action@v1
+      - run: mkdir -p .local && bash scripts/bootstrap.sh && docker compose up -d --build --wait
+      - shell: pwsh
+        run: ./load/run.ps1 -Mode '${{ inputs.scenario }}'
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: load-results
+          include-hidden-files: true
+          path: |
+            .local/*.json
+            .local/*.txt

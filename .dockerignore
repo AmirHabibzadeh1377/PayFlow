@@ -1,0 +1,9 @@
+**
+!global.json
+!Directory.*.props
+!src/
+!src/**
+src/**/bin
+src/**/obj
+!deploy/
+!deploy/**

@@ -1,0 +1,5 @@
+Matched 24007 shop2 captures. No duplicate payments or invalid balances.
+load-04cd1700b72940399a48d73b6501311e|Succeeded|3903|0.146
+load-307bcc39161e43b88fbd7260706dc352|Failed|18903|81.076
+load-307bcc39161e43b88fbd7260706dc352|Succeeded|601|66.624
+load-aea99f865538446390a122ea77605f2b|Succeeded|19503|66.203

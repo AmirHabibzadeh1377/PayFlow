@@ -1,0 +1,23 @@
+@host = http://localhost:5180
+@merchantToken = {{$processEnv PAYFLOW_TOKEN}}
+@request = {{$guid}}
+### Create payment
+# @name payment
+POST {{host}}/api/v1/payments
+Authorization: Bearer {{merchantToken}}
+Idempotency-Key: {{request}}
+Content-Type: application/json
+
+{"orderId":"ORD-{{request}}","amountMinor":12500,"currency":"AED","paymentMethodToken":"tok_demo_approved"}
+
+### Current payment
+GET {{host}}/api/v1/payments/{{payment.response.body.$.paymentId}}
+Authorization: Bearer {{merchantToken}}
+
+### Request partial refund after success
+POST {{host}}/api/v1/payments/{{payment.response.body.$.paymentId}}/refunds
+Authorization: Bearer {{merchantToken}}
+Idempotency-Key: {{$guid}}
+Content-Type: application/json
+
+{"merchantRefundId":"RET-{{$guid}}","amountMinor":2500,"reasonCode":"customer_request"}
